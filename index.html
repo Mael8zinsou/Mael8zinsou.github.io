@@ -15,6 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070d1a">
 <link rel="apple-touch-icon" href="assets/avatar_512.png">
+<link rel="alternate" hreflang="fr" href="https://mael8zinsou.github.io/">
+<link rel="alternate" hreflang="en" href="https://mael8zinsou.github.io/en/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -169,6 +171,7 @@ html.gate,html.gate body{overflow:hidden}
 #tourBar span{white-space:nowrap}@media(max-width:400px){#tourBar{gap:6px;padding-left:12px;font-size:13px}}
 #cur{z-index:30}
 
+.lang{font-weight:700!important;letter-spacing:.06em}nav a,nav button{white-space:nowrap}@media(max-width:560px){#tourH{display:none}}
 </style>
 </head>
 <body>
@@ -185,6 +188,7 @@ html.gate,html.gate body{overflow:hidden}
     <a class="hide" href="#gamelens">Projets</a>
     <a class="hide" href="#parcours">Parcours</a><a class="hide" href="#contact">Contact</a>
     <button id="tourH" type="button" data-tour>Visite guidée</button>
+    <a class="lang" href="en/" hreflang="en" lang="en" aria-label="English version">EN</a>
     <a class="cv" href="assets/Mael_Mike_ZINSOU_CV_Data_Engineer.pdf" target="_blank" rel="noopener">CV</a>
   </nav>
 </header>
@@ -640,7 +644,7 @@ function beginAuto(){TOUR.on=true;TOUR.paused=false;TOUR.lastNow=0;TB.hidden=fal
  addEventListener('wheel',takeOver,{passive:true});addEventListener('touchstart',takeOver,{passive:true});addEventListener('keydown',keyOver)}
 function stopTour(why){const was=TOUR.on;TOUR.on=false;TB.hidden=true;COMP.classList.remove('touring');
  removeEventListener('wheel',takeOver);removeEventListener('touchstart',takeOver);removeEventListener('keydown',keyOver);
- if(was)toast(why==='fin'?"Fin de la visite. La clé est à vous.":"Mode manuel : les phases suivent ta lecture.")}
+ if(was)toast(why==='fin'?"Fin de la visite. La clé est à vous.":"Mode manuel : les phases suivent votre lecture.")}
 function takeOver(e){if(e.target&&e.target.closest&&e.target.closest('#tourBar'))return;stopTour('main')}
 function keyOver(e){if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','End','Home'].includes(e.key))stopTour('main');if(e.key==='Escape')stopTour('main')}
 TP.addEventListener('click',()=>{TOUR.paused=!TOUR.paused;TOUR.lastNow=0;TP.textContent=TOUR.paused?'Reprendre':'Pause';TB.classList.toggle('paused',TOUR.paused)});
