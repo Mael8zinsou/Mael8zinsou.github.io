@@ -200,7 +200,7 @@ html.gate,html.gate body{overflow:hidden}
       <p class="lead">Je construis les routes que prennent les données, de la source au tableau de bord.</p>
       <div class="orn"><i></i></div>
       <p class="sub">Diplômé du Mastère Data Engineer de YNOV, seize mois d'expérience à la DGFiP. Streaming, orchestration, qualité des données et mise en production de modèles.</p>
-      <div class="live"><span class="dot"></span><span><strong>781 510</strong> joueurs en ligne sur les 150 jeux suivis par GameLens</span></div>
+      <div class="live"><span class="dot"></span><span><strong id="glLive">781 510</strong> joueurs en ligne sur les 150 jeux suivis par GameLens</span></div>
       <div class="ctas"><button type="button" class="btn main" data-tour>Lancer la visite</button><a class="btn" href="#gamelens">Voir les projets</a><a class="btn" href="assets/Mael_Mike_ZINSOU_CV_Data_Engineer.pdf" target="_blank" rel="noopener">Télécharger le CV</a></div>
       <div class="avail">Disponible maintenant · stage, alternance, CDD ou CDI</div>
     </div>
@@ -240,7 +240,7 @@ html.gate,html.gate body{overflow:hidden}
       <div class="figs"><div><b>150</b><small>jeux suivis chaque heure</small></div><div><b>29</b><small>contrats dbt, plus 8 contrôles applicatifs</small></div><div><b>0</b><small>doublon après rejeu complet des messages Kafka</small></div></div>
       <div class="pipe"><span>API Steam et Twitch</span><em>→</em><span>Kafka</span><em>→</em><span>PostgreSQL</span><em>→</em><span>Snowflake</span><em>→</em><span>dbt et Grafana</span></div>
       <div class="links"><a class="btn main" href="https://mael8zinsou.github.io/gamelens/">Démo vivante</a><a class="btn" href="https://github.com/Mael8zinsou/gamelens">Code</a></div>
-      <p class="note">Les 8 jeux les plus joués au relevé du 12/12/2026 à 12 h 45.</p>
+      <p class="note" id="glNote">Les 8 jeux les plus joués au relevé du 12/12/2026 à 12 h 45.</p>
     </div>
   </section>
 
@@ -679,7 +679,16 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 let W,H,dpr,secs=[],stars=[],links=[];
 const N=innerWidth<700?420:900,P=[];
 for(let i=0;i<N;i++)P.push({i,rx:Math.random(),ry:Math.random(),ph:Math.random()*6.28,sp:rnd(.3,1),lane:i%3,bx:Math.random(),by:Math.random(),r:rnd(.7,1.9),arc:i%arcs.length,ang:Math.random()*6.28,rad:Math.random(),node:i%5,seg:i%SEG.length,t:Math.random()});
-{const tot=top8.reduce((s,d)=>s+d[1],0);let k=0,acc=0;P.forEach((p,i)=>{while(k<7&&i/N>(acc+top8[k][1])/tot){acc+=top8[k][1];k++}p.bar=k})}
+function setBars(){const tot=top8.reduce((s,d)=>s+d[1],0);let k=0,acc=0;P.forEach((p,i)=>{while(k<7&&i/N>(acc+top8[k][1])/tot){acc+=top8[k][1];k++}p.bar=k})}
+setBars();
+// Données en direct : résumé publié par la démo GameLens à chaque collecte horaire.
+// En cas d'échec, la page garde les valeurs du dernier relevé intégré ci-dessus.
+fetch('/gamelens/resume.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+ if(!d||!Array.isArray(d.top8)||d.top8.length<8||!d.joueurs_total)return;
+ top8.splice(0,8,...d.top8.slice(0,8).map(t=>[String(t[0]),+t[1]]));setBars();
+ const LIVE=document.getElementById('glLive');if(LIVE)LIVE.textContent=(+d.joueurs_total).toLocaleString('fr-FR');
+ const NOTE=document.getElementById('glNote'),m=new Date(d.maj);if(NOTE&&!isNaN(m))NOTE.textContent='Les 8 jeux les plus joués au dernier relevé, le '+m.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'})+' à '+m.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'numeric',minute:'2-digit'}).replace(':',' h ')+'.';
+}).catch(()=>{});
 const la=arcs.map(a=>a[1]),lo=arcs.map(a=>a[2]),la0=48.815,la1=48.902,lo0=2.224,lo1=2.471,pk=Math.max(...arcs.map(a=>a[3]));
 function makeSky(){stars=[];const n=Math.round(W*H/5200);for(let i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()<.08?rnd(1.2,1.8):rnd(.3,1),a:rnd(.25,.8),f:rnd(.4,1.6),ph:Math.random()*6.28,g:Math.random()<.12});
  links=[];const big=stars.filter(s=>s.r>1.1);big.forEach((s,i)=>{let best=null,d0=1e9;big.forEach((t,j)=>{if(j<=i)return;const d=(s.x-t.x)**2+(s.y-t.y)**2;if(d<d0){d0=d;best=t}});if(best&&d0<(Math.min(W,H)*.22)**2)links.push([s,best])})}
