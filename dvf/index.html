@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prix du m² en Île-de-France · DVF Lakehouse · Maël Mike Zinsou</title>
+<meta name="description" content="Prix médian du m² par commune d'Île-de-France et par arrondissement de Paris, 2021-2025, calculé à partir des ventes DVF avec un lakehouse Databricks.">
+<meta property="og:title" content="Prix du m² en Île-de-France, commune par commune">
+<meta property="og:description" content="670 000 ventes DVF nettoyées, 1 285 communes et arrondissements, 2021-2025.">
+<meta property="og:image" content="https://mael8zinsou.github.io/assets/apercu.png">
+<link rel="icon" href="../assets/avatar_512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070d1a;--ink:#efe6d2;--mute:#a9b3c2;--gold:#d9a441;--cop:#c07a45;--sil:#9fb6cc;--line:rgba(217,164,65,.28);--panel:rgba(9,16,32,.86)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 70% 0%,#132240 0%,#0a1224 45%,var(--bg) 100%) fixed;color:var(--ink);font:15.5px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,path:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+.sig{font:700 16px Cinzel,serif;letter-spacing:.08em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.sig b{color:var(--gold)}.sig img{width:32px;height:32px;border-radius:50%}
+header nav a{font:500 14px Manrope;color:var(--ink);border:1px solid var(--line);padding:8px 12px;text-decoration:none;border-radius:2px}
+.intro{max-width:1340px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 8px}
+.kick{color:var(--sil);font-size:14px;margin:0}
+h1{font:600 clamp(32px,5vw,56px)/1.05 "Cormorant Garamond",serif;margin:.15em 0 .2em}
+h1 span{color:var(--gold)}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.app{max-width:1340px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media (max-width:920px){.app{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{font:500 13.5px Manrope;color:var(--ink);background:transparent;border:0;padding:8px 12px;min-height:38px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1205;font-weight:700}
+select,input[type=search]{font:500 13.5px Manrope;color:var(--ink);background:#0b1528;border:1px solid var(--line);padding:8px 10px;min-height:38px;border-radius:2px}
+input[type=search]{width:min(240px,100%)}
+.mapbox{position:relative;border:1px solid var(--line);background:rgba(7,13,26,.55);border-radius:2px;overflow:hidden;touch-action:none}
+svg#carte{display:block;width:100%;height:auto;aspect-ratio:1000/804;cursor:grab}
+svg#carte.drag{cursor:grabbing}
+#communes path{stroke:#070d1a;stroke-width:.35;vector-effect:non-scaling-stroke}
+#communes path.sel{stroke:#fff;stroke-width:2}
+#communes path:hover{stroke:var(--ink);stroke-width:1.4}
+#deps path{fill:none;stroke:rgba(239,230,210,.55);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{font:600 13px Manrope;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:38px;min-height:38px;padding:0 10px;cursor:pointer;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);padding:8px 10px;font-size:13px;line-height:1.4;border-radius:2px;max-width:240px;opacity:0;transition:opacity .12s;backdrop-filter:blur(4px)}
+.tip b{display:block;font-size:14px}
+.tip .v{font:600 20px "Cormorant Garamond",serif;color:var(--gold)}
+.tip .m{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.legend .ramp{display:flex;align-items:stretch}
+.legend .ramp span{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;text-align:center}
+.legend .ramp i{display:block;width:100%;height:12px;border-right:2px solid #070d1a}
+.legend .ramp span:first-child i{border-radius:3px 0 0 3px}.legend .ramp span:last-child i{border-radius:0 3px 3px 0;border-right:0}
+.legend .sw{display:inline-flex;align-items:center;gap:6px}
+.legend .sw i{width:14px;height:12px;border-radius:2px;display:inline-block}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:2px}
+.card h2{font:600 26px/1.1 "Cormorant Garamond",serif;margin:0}
+.card .dep{color:var(--sil);font-size:13px;margin:2px 0 10px}
+.big{font:600 40px/1 "Cormorant Garamond",serif;color:var(--gold)}
+.unit{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;margin-top:12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;margin-left:6px;vertical-align:middle}
+.badge.solide{border-color:#7fb28f;color:#a9d6b5}.badge.indicative{border-color:#d9a441;color:#e8c47e}.badge.insuffisante{border-color:#8a8f99;color:#b8bcc4}
+svg#spark{width:100%;height:150px;display:block;margin-top:12px;overflow:visible}
+#spark .ax{stroke:rgba(239,230,210,.18);stroke-width:1}
+#spark text{fill:var(--mute);font:12px Manrope}
+#spark .ln{fill:none;stroke:var(--gold);stroke-width:2}
+#spark circle{stroke:#0b1528;stroke-width:2}
+.hint{color:var(--mute);font-size:13.5px;margin:0}
+.rank ol{margin:6px 0 0;padding-left:22px;font-size:13.5px}
+.rank li{cursor:pointer;padding:1px 0}.rank li:hover{color:var(--gold)}
+.rank li span{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.rank h3{font:600 13px Manrope;color:var(--sil);margin:10px 0 0;text-transform:uppercase;letter-spacing:.06em}
+section.doc{max-width:1340px;margin:0 auto;padding:8px clamp(16px,4vw,40px) 40px}
+section.doc h2{font:600 30px "Cormorant Garamond",serif;margin:28px 0 8px}
+section.doc p,section.doc li{color:var(--mute);max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid rgba(217,164,65,.14);vertical-align:top}
+th{color:var(--sil);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+details{border:1px solid var(--line);padding:10px 14px;border-radius:2px;margin-top:14px}
+details summary{cursor:pointer;font-weight:600}
+.tblwrap{max-height:460px;overflow:auto;margin-top:10px}
+.tblwrap th{position:sticky;top:0;background:#0b1528;cursor:pointer}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.pipe span{border:1px solid var(--line);padding:6px 10px;font-size:13px;border-radius:2px}
+.pipe .b{border-color:#c07a45}.pipe .a{border-color:#9fb6cc}.pipe .o{border-color:#d9a441}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:18px clamp(16px,4vw,40px);text-align:center}
+@media (max-width:620px){.legend .ramp{width:100%}.legend .ramp span{flex:1;width:auto;font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="sig" href="../"><img src="../assets/avatar_512.png" alt="">Maël Mike <b>Zinsou</b></a>
+  <nav><a href="../#projets">← Portfolio</a></nav>
+</header>
+
+<div class="intro">
+  <p class="kick">DVF Lakehouse Île-de-France · ventes 2021 à 2025</p>
+  <h1>Combien coûte le m² <span>près de chez vous</span> ?</h1>
+  <p class="lead">Prix médian au m² de chaque commune d'Île-de-France et de chaque arrondissement de Paris, calculé sur 670 000 ventes réelles publiées par la DGFiP, nettoyées dans un lakehouse Databricks. Survolez une commune, cliquez pour voir son évolution.</p>
+</div>
+
+<div class="app">
+  <div>
+    <div class="ctrl" role="group" aria-label="Réglages de la carte">
+      <div class="seg" id="segType" role="group" aria-label="Type de bien">
+        <button aria-pressed="true" data-v="appartement">Appartements</button><button aria-pressed="false" data-v="maison">Maisons</button>
+      </div>
+      <div class="seg" id="segInd" role="group" aria-label="Indicateur">
+        <button aria-pressed="true" data-v="prix">Prix au m²</button><button aria-pressed="false" data-v="budget">m² pour 300 000 €</button><button aria-pressed="false" data-v="evol">Évolution 2021-2025</button>
+      </div>
+      <label><span class="sr" hidden>Année</span><select id="annee" aria-label="Année"></select></label>
+      <input type="search" id="cherche" list="listeCommunes" placeholder="Chercher une commune…" aria-label="Chercher une commune">
+      <datalist id="listeCommunes"></datalist>
+    </div>
+    <div class="mapbox" id="mapbox">
+      <svg id="carte" viewBox="0 0 1000 804" role="img" aria-label="Carte choroplèthe des communes d'Île-de-France">
+        <defs>
+          <pattern id="hachure" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="5" height="5" fill="#1b2333"/><line x1="0" y1="0" x2="0" y2="5" stroke="#5d6676" stroke-width="1.6"/>
+          </pattern>
+        </defs>
+        <g id="vue"><g id="communes"></g><g id="deps"></g></g>
+      </svg>
+      <div class="zoom"><button id="zIdf" title="Toute l'Île-de-France">IDF</button><button id="zParis" title="Zoom sur Paris">Paris</button><button id="zPlus" aria-label="Zoomer">+</button><button id="zMoins" aria-label="Dézoomer">−</button></div>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+    <div class="legend" id="legende"></div>
+  </div>
+
+  <aside>
+    <div class="card" id="fiche" aria-live="polite">
+      <p class="hint">Cliquez sur une commune ou un arrondissement pour afficher sa fiche.</p>
+    </div>
+    <div class="card rank" id="classement"></div>
+  </aside>
+</div>
+
+<section class="doc">
+  <details>
+    <summary>Voir les données en tableau</summary>
+    <div class="tblwrap"><table id="tableau"><thead></thead><tbody></tbody></table></div>
+  </details>
+
+  <h2>Comment c'est fait</h2>
+  <div class="pipe" aria-label="Chaîne de traitement">
+    <span>data.gouv.fr, DVF géolocalisées</span>→<span>GitHub Actions</span>→<span class="b">Bronze : fichiers bruts typés</span>→<span class="a">Argent : une ligne par vente nettoyée</span>→<span class="o">Or : médianes par commune</span>→<span>JSON → cette carte</span>
+  </div>
+  <p>Le traitement tourne sur Databricks (Unity Catalog, Delta Lake, PySpark), déployé en Asset Bundle depuis Git, avec des tests à chaque modification. La Free Edition de Databricks ne peut pas joindre data.gouv.fr : un workflow GitHub télécharge les fichiers et les dépose dans un volume, puis lance le calcul.</p>
+  <p>Les DVF sont réputées piégeuses. Voici ce qu'il a fallu corriger, mesuré sur les 2,4 millions de lignes franciliennes :</p>
+  <table>
+    <thead><tr><th>Piège</th><th class="n">Ampleur</th><th>Règle appliquée</th></tr></thead>
+    <tbody>
+      <tr><td>Une vente s'étale sur plusieurs lignes (logement, cave, parking), le prix est répété sur chacune</td><td class="n">2,4 lignes par vente</td><td>regroupement par vente avant tout calcul</td></tr>
+      <tr><td>Plusieurs logements vendus pour un seul prix</td><td class="n">28 400 ventes</td><td>écartées : le prix au m² d'un lot n'est pas calculable</td></tr>
+      <tr><td>Prix symboliques, cessions entre proches</td><td class="n">1 % des appartements sous 396 €/m²</td><td>bornes 300 à 40 000 €/m², puis facteur 3 autour de la médiane de la commune</td></tr>
+      <tr><td>Neuf (vente sur plan) mêlé à l'ancien</td><td class="n">45 000 ventes</td><td>compté à part ; les prix affichés portent sur l'ancien</td></tr>
+      <tr><td>Échanges, adjudications, expropriations</td><td class="n">7 300 ventes</td><td>seules les ventes sont gardées</td></tr>
+    </tbody>
+  </table>
+  <p>Une médiane n'a de sens qu'avec assez de ventes : elle est <b>solide</b> à partir de 50 ventes dans l'année, <b>indicative</b> de 20 à 49, et hachurée sur la carte en dessous. L'évolution 2021-2025 n'est calculée que si les deux années sont au moins indicatives.</p>
+</section>
+
+<footer>Source : <a href="https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/">DVF géolocalisées</a>, DGFiP et Etalab, Licence Ouverte 2.0. Contours : france-geojson (G. David) et OpenStreetMap. <span id="maj"></span></footer>
+
+<script>
+(async () => {
+const fmt = new Intl.NumberFormat('fr-FR');
+const [geo, data] = await Promise.all([fetch('data/geo_idf.json').then(r => r.json()), fetch('data/prix_idf.json').then(r => r.json())]);
+const C = Object.fromEntries(data.communes.map(c => [c.code, c]));
+const ANNEES = Object.keys(data.communes[0].appartement?.annees || {2021:0,2022:0,2023:0,2024:0,2025:0}).sort();
+const DEPS = {75:'Paris',77:'Seine-et-Marne',78:'Yvelines',91:'Essonne',92:'Hauts-de-Seine',93:'Seine-Saint-Denis',94:'Val-de-Marne',95:"Val-d'Oise"};
+const st = {type:'appartement', ind:'prix', annee:ANNEES[ANNEES.length-1], sel:null};
+document.getElementById('maj').textContent = `Calcul du ${new Date(data.genere_le).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}.`;
+
+// Rampe séquentielle : une teinte (or), plus clair = plus élevé sur fond sombre.
+const SEQ = ['oklch(0.32 0.045 72)','oklch(0.40 0.065 73)','oklch(0.48 0.085 74)','oklch(0.56 0.10 75)','oklch(0.64 0.115 76)','oklch(0.72 0.12 78)','oklch(0.80 0.115 81)','oklch(0.88 0.095 85)'];
+// Divergente : bleu (baisse) / gris neutre / cuivre (hausse).
+const DIV = ['oklch(0.50 0.11 245)','oklch(0.60 0.08 240)','oklch(0.70 0.04 235)','oklch(0.62 0.005 250)','oklch(0.70 0.06 55)','oklch(0.62 0.10 50)','oklch(0.52 0.12 45)'];
+const DIV_BORNES = [-15,-8,-3,3,8,15];
+const VIDE = '#121a2b';
+
+const nomComplet = c => c.nom.startsWith('Paris') ? c.nom.replace(/ Arrondissement$/,'').replace(/^Paris (\d+)(er|e)$/,'Paris $1$2') : c.nom;
+const ligne = (code, an = st.annee) => C[code]?.[st.type]?.annees?.[an];
+function valeur(code) {
+  const t = C[code]?.[st.type]; if (!t) return null;
+  if (st.ind === 'evol') return t.evolution_pct ?? null;
+  const l = t.annees[st.annee]; if (!l) return null;
+  return st.ind === 'prix' ? l.m2 : l.m2_budget;
+}
+const fiable = code => st.ind === 'evol' ? valeur(code) != null : (ligne(code)?.fiab ?? 'insuffisante') !== 'insuffisante';
+
+// Bornes fixes et rondes par type : les années restent comparables et Paris garde du relief.
+const BORNES_PRIX = {appartement:[2500,3500,4500,5500,7000,9000,11000], maison:[2000,2800,3600,4500,5500,7000,9000]};
+function bornes() {
+  const b = BORNES_PRIX[st.type];
+  return st.ind === 'prix' ? b : b.map(x => Math.round(300000 / x)).reverse();
+}
+function couleur(code) {
+  const v = valeur(code);
+  if (v == null) return VIDE;
+  if (!fiable(code)) return 'url(#hachure)';
+  const b = st.ind === 'evol' ? DIV_BORNES : bornes(), r = st.ind === 'evol' ? DIV : SEQ;
+  let i = 0; while (i < b.length && v >= b[i]) i++;
+  return r[i];
+}
+const unite = () => st.ind === 'prix' ? '€/m²' : st.ind === 'budget' ? 'm²' : '%';
+const fv = v => v == null ? '–' : st.ind === 'evol' ? (v > 0 ? '+' : '') + fmt.format(v) + ' %' : fmt.format(v) + ' ' + unite();
+
+// Carte
+const gC = document.getElementById('communes'), gD = document.getElementById('deps');
+const NS = 'http://www.w3.org/2000/svg';
+const paths = {};
+for (const [code, g] of Object.entries(geo.communes)) {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', g.d); p.dataset.code = code;
+  p.setAttribute('tabindex', '-1'); gC.appendChild(p); paths[code] = p;
+}
+for (const d of Object.values(geo.deps)) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); gD.appendChild(p); }
+const nomDe = code => C[code] ? nomComplet(C[code]) : geo.communes[code].nom;
+
+function peindre() {
+  for (const [code, p] of Object.entries(paths)) p.setAttribute('fill', couleur(code));
+  legende(); classement(); tableau(); if (st.sel) fiche(st.sel);
+  document.getElementById('annee').disabled = st.ind === 'evol';
+}
+function legende() {
+  const el = document.getElementById('legende');
+  const b = st.ind === 'evol' ? DIV_BORNES : bornes(), r = st.ind === 'evol' ? DIV : SEQ;
+  const lab = i => { const f = x => st.ind === 'evol' ? (x > 0 ? '+' : '') + x + ' %' : fmt.format(x);
+    return i === 0 ? '< ' + f(b[0]) : i === r.length - 1 ? '≥ ' + f(b[b.length - 1]) : f(b[i - 1]) + ' à ' + f(b[i]); };
+  const titre = st.ind === 'prix' ? `Prix médian au m², ${st.type === 'maison' ? 'maisons' : 'appartements'} anciens, ${st.annee}` :
+    st.ind === 'budget' ? `Surface achetable avec 300 000 € (m²), ${st.annee}` : 'Évolution du prix médian au m² entre 2021 et 2025';
+  el.innerHTML = `<span style="width:100%;color:var(--ink)">${titre}</span><span class="ramp">${r.map((c, i) => `<span><i style="background:${c}"></i>${lab(i)}</span>`).join('')}</span>
+    <span class="sw"><i style="background:repeating-linear-gradient(45deg,#5d6676 0 1.5px,#1b2333 1.5px 4px)"></i>Moins de 20 ventes : non représentatif</span>
+    <span class="sw"><i style="background:${VIDE};border:1px solid #2a3348"></i>Pas de vente${st.ind === 'evol' ? ' ou années peu fournies' : ''}</span>`;
+}
+
+// Infobulle
+const tip = document.getElementById('tip'), box = document.getElementById('mapbox');
+function contenuTip(code) {
+  const v = valeur(code), l = ligne(code);
+  const n = st.ind === 'evol' ? C[code]?.[st.type]?.annees?.[ANNEES[ANNEES.length-1]]?.n : l?.n;
+  let m = v == null ? 'Pas de donnée' : !fiable(code) ? `${n ?? 0} vente${n > 1 ? 's' : ''} seulement : non représentatif` : `${fmt.format(n)} ventes${st.ind === 'evol' ? ' en 2025' : ''}`;
+  return `<b>${nomDe(code)}</b><span class="v">${v == null ? '–' : fv(v)}</span><br><span class="m">${m}</span>`;
+}
+gC.addEventListener('pointermove', e => {
+  const code = e.target.dataset?.code; if (!code || drag.on) { tip.style.opacity = 0; return; }
+  tip.innerHTML = contenuTip(code);
+  const r = box.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+  if (x + 250 > r.width) x -= 270; if (y + 90 > r.height) y -= 100;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
+});
+gC.addEventListener('pointerleave', () => tip.style.opacity = 0);
+gC.addEventListener('click', e => { const code = e.target.dataset?.code; if (code && !drag.moved) choisir(code); });
+
+// Fiche commune
+function choisir(code) {
+  if (st.sel) paths[st.sel]?.classList.remove('sel');
+  st.sel = code; paths[code].classList.add('sel'); gC.appendChild(paths[code]); fiche(code);
+}
+function fiche(code) {
+  const el = document.getElementById('fiche'), c = C[code];
+  const t = c?.[st.type], l = t?.annees?.[st.annee];
+  const dep = DEPS[code.slice(0, 2)];
+  if (!t) { el.innerHTML = `<h2>${nomDe(code)}</h2><p class="dep">${dep}</p><p class="hint">Aucune vente de ${st.type === 'maison' ? 'maison' : 'appartement'} retenue entre 2021 et 2025.</p>`; return; }
+  const an = st.annee;
+  el.innerHTML = `<h2>${nomDe(code)}</h2><p class="dep">${dep} · ${st.type === 'maison' ? 'maisons anciennes' : 'appartements anciens'}</p>
+    ${l ? `<div><span class="big">${fmt.format(l.m2)}</span> <span class="unit">€/m² en ${an}</span><span class="badge ${l.fiab}">${l.fiab}</span></div>
+    <dl class="kv"><dt>Ventes dans l'ancien (${an})</dt><dd>${fmt.format(l.n)}</dd>
+    <dt>Moitié des ventes entre</dt><dd>${fmt.format(l.q1)} et ${fmt.format(l.q3)} €/m²</dd>
+    <dt>Surface pour 300 000 €</dt><dd>${fmt.format(l.m2_budget)} m²</dd>
+    <dt>Ventes dans le neuf (${an})</dt><dd>${fmt.format(l.neuf)}</dd>
+    <dt>Évolution 2021-2025</dt><dd>${t.evolution_pct == null ? 'non calculable' : (t.evolution_pct > 0 ? '+' : '') + fmt.format(t.evolution_pct) + ' %'}</dd></dl>`
+    : `<p class="hint">Pas de vente retenue en ${an}.</p>`}
+    <svg id="spark" viewBox="0 0 300 150" role="img" aria-label="Prix médian au m² de 2021 à 2025"></svg>`;
+  spark(t);
+}
+function spark(t) {
+  const s = document.getElementById('spark');
+  const pts = ANNEES.map((a, i) => ({a, i, l: t.annees[a]})).filter(p => p.l);
+  if (!pts.length) return;
+  const vs = pts.map(p => p.l.m2), lo = Math.min(...vs) * .92, hi = Math.max(...vs) * 1.05;
+  const X = i => 34 + i * (300 - 60) / (ANNEES.length - 1), Y = v => 118 - (v - lo) / (hi - lo || 1) * 100;
+  let h = `<line class="ax" x1="20" x2="290" y1="120" y2="120"/>`;
+  h += ANNEES.map((a, i) => `<text x="${X(i)}" y="140" text-anchor="middle">${a}</text>`).join('');
+  h += `<path class="ln" d="${pts.map((p, k) => (k ? 'L' : 'M') + X(p.i) + ',' + Y(p.l.m2)).join('')}"/>`;
+  h += pts.map(p => { const ok = p.l.fiab !== 'insuffisante';
+    return `<circle cx="${X(p.i)}" cy="${Y(p.l.m2)}" r="5" style="fill:${ok ? 'var(--gold)' : '#0b1528'};stroke:${ok ? '#0b1528' : 'var(--gold)'}"><title>${p.a} : ${fmt.format(p.l.m2)} €/m², ${p.l.n} ventes</title></circle>`; }).join('');
+  const f = pts[pts.length - 1];
+  h += `<text x="${X(f.i)}" y="${Y(f.l.m2) - 12}" text-anchor="middle" style="fill:var(--ink)">${fmt.format(f.l.m2)}</text>`;
+  s.innerHTML = h;
+  if (pts.some(p => p.l.fiab === 'insuffisante')) s.insertAdjacentHTML('afterend', '<p class="hint">Point creux : moins de 20 ventes cette année-là.</p>');
+}
+
+// Classement
+function classement() {
+  const rows = Object.keys(C).filter(fiable).map(code => [code, valeur(code)]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]);
+  const li = r => `<li data-code="${r[0]}">${nomDe(r[0])}<span>${fv(r[1])}</span></li>`;
+  const t = st.ind === 'evol' ? ['Plus forte hausse', 'Plus forte baisse'] : st.ind === 'prix' ? ['Les plus chères', 'Les plus abordables'] : ['Le plus de m²', 'Le moins de m²'];
+  const haut = rows.slice(0, 5), bas = rows.slice(-5).reverse();
+  document.getElementById('classement').innerHTML = `<h3>${t[0]}</h3><ol>${haut.map(li).join('')}</ol><h3>${t[1]}</h3><ol>${bas.map(li).join('')}</ol>
+    <p class="hint" style="margin-top:8px">Parmi ${rows.length} communes et arrondissements avec au moins 20 ventes.</p>`;
+}
+document.getElementById('classement').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { choisir(li.dataset.code); cadrer(li.dataset.code); } });
+
+// Tableau accessible
+let tri = {k: 'v', dir: -1};
+function tableau() {
+  const tb = document.getElementById('tableau');
+  tb.tHead.innerHTML = `<tr><th data-k="nom">Commune</th><th data-k="dep">Département</th><th class="n" data-k="v">${st.ind === 'evol' ? 'Évolution 2021-2025' : st.ind === 'prix' ? 'Prix médian ' + st.annee : 'm² pour 300 000 € ' + st.annee}</th><th class="n" data-k="n">Ventes</th><th data-k="f">Fiabilité</th></tr>`;
+  const rows = Object.keys(C).map(code => { const l = st.ind === 'evol' ? C[code][st.type]?.annees?.[ANNEES[ANNEES.length-1]] : ligne(code);
+    return {code, nom: nomDe(code), dep: DEPS[code.slice(0, 2)], v: valeur(code), n: l?.n ?? 0, f: st.ind === 'evol' ? (valeur(code) == null ? 'non calculable' : 'calculée') : (l?.fiab ?? '–')}; });
+  rows.sort((a, b) => { const x = a[tri.k], y = b[tri.k]; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'fr') : x - y) * tri.dir; });
+  tb.tBodies[0].innerHTML = rows.map(r => `<tr><td>${r.nom}</td><td>${r.dep}</td><td class="n">${fv(r.v)}</td><td class="n">${fmt.format(r.n)}</td><td>${r.f}</td></tr>`).join('');
+}
+document.getElementById('tableau').tHead.addEventListener('click', e => { const k = e.target.dataset.k; if (!k) return; tri = {k, dir: tri.k === k ? -tri.dir : (k === 'nom' || k === 'dep' ? 1 : -1)}; tableau(); });
+
+// Commandes
+function seg(id, cle) {
+  document.getElementById(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', x === b); st[cle] = b.dataset.v; peindre(); });
+}
+seg('segType', 'type'); seg('segInd', 'ind');
+const selA = document.getElementById('annee');
+selA.innerHTML = ANNEES.map(a => `<option ${a === st.annee ? 'selected' : ''}>${a}</option>`).join('');
+selA.addEventListener('change', () => { st.annee = selA.value; peindre(); });
+const dl = document.getElementById('listeCommunes'), parNom = {};
+for (const code of Object.keys(geo.communes)) { const n = nomDe(code); parNom[n.toLowerCase()] = code; dl.insertAdjacentHTML('beforeend', `<option value="${n}">`); }
+document.getElementById('cherche').addEventListener('change', e => { const code = parNom[e.target.value.trim().toLowerCase()]; if (code) { choisir(code); cadrer(code); } });
+
+// Zoom et déplacement
+const svg = document.getElementById('carte');
+const IDF = [0, 0, geo.w, geo.h]; let vb = IDF.slice();
+const appliquer = () => svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' '));
+function anime(cible) {
+  const de = vb.slice(), t0 = performance.now(), d = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450;
+  const pas = t => { const k = d ? Math.min(1, (t - t0) / d) : 1, e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    vb = de.map((v, i) => v + (cible[i] - v) * e); appliquer(); if (k < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+}
+function cadre(x0, y0, x1, y1, marge = .12) {
+  const r = geo.w / geo.h; let w = (x1 - x0) * (1 + marge * 2), h = (y1 - y0) * (1 + marge * 2);
+  if (w / h > r) h = w / r; else w = h * r; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return [cx - w / 2, cy - h / 2, w, h];
+}
+function cadrer(code) { const b = paths[code].getBBox(); const w = Math.max(b.width, 40); anime(cadre(b.x + b.width / 2 - w / 2, b.y + b.height / 2 - w / 2, b.x + b.width / 2 + w / 2, b.y + b.height / 2 + w / 2, .6)); }
+document.getElementById('zIdf').onclick = () => anime(IDF);
+document.getElementById('zParis').onclick = () => anime(cadre(...geo.paris, .08));
+function zoomer(f, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2) {
+  const w = Math.min(geo.w * 1.2, Math.max(18, vb[2] * f)), h = w * geo.h / geo.w;
+  vb = [cx - (cx - vb[0]) * w / vb[2], cy - (cy - vb[1]) * h / vb[3], w, h]; appliquer();
+}
+document.getElementById('zPlus').onclick = () => zoomer(1 / 1.6);
+document.getElementById('zMoins').onclick = () => zoomer(1.6);
+const versCarte = (x, y) => { const r = svg.getBoundingClientRect(); return [vb[0] + (x - r.left) / r.width * vb[2], vb[1] + (y - r.top) / r.height * vb[3]]; };
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomer(e.deltaY > 0 ? 1.2 : 1 / 1.2, ...versCarte(e.clientX, e.clientY)); }, {passive: false});
+const drag = {on: false, moved: false, x: 0, y: 0, pts: new Map(), d0: 0};
+svg.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); drag.on = true; drag.moved = false; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pts.size === 2) { const [a, b] = [...drag.pts.values()]; drag.d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+addEventListener('pointermove', e => {
+  if (!drag.on || !drag.pts.has(e.pointerId)) return;
+  drag.pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (drag.pts.size === 2) { const [a, b] = [...drag.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (drag.d0) zoomer(drag.d0 / d, ...versCarte((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); drag.d0 = d; drag.moved = true; return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; svg.classList.add('drag'); }
+  if (!drag.moved) return;
+  const r = svg.getBoundingClientRect(); vb[0] -= dx / r.width * vb[2]; vb[1] -= dy / r.height * vb[3]; drag.x = e.clientX; drag.y = e.clientY; appliquer();
+});
+addEventListener('pointerup', e => { drag.pts.delete(e.pointerId); if (!drag.pts.size) { drag.on = false; svg.classList.remove('drag'); setTimeout(() => drag.moved = false, 0); } });
+
+peindre();
+})();
+</script>
+</body>
+</html>
