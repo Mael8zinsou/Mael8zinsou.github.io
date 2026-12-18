@@ -240,7 +240,7 @@ html.gate,html.gate body{overflow:hidden}
       <div class="blk in"><p>A platform that tracks Steam players and Twitch viewers for 150 games, to spot the rising ones, the ones watched more than played, and the effect of sales.</p></div>
       <div class="figs"><div><b>150</b><small>games tracked every hour</small></div><div><b>29</b><small>dbt contracts, plus 8 application checks</small></div><div><b>0</b><small>duplicates after a full Kafka message replay</small></div></div>
       <div class="pipe"><span>Steam and Twitch APIs</span><em>→</em><span>Kafka</span><em>→</em><span>PostgreSQL</span><em>→</em><span>Snowflake</span><em>→</em><span>dbt and Grafana</span></div>
-      <div class="links"><a class="btn main" href="https://mael8zinsou.github.io/gamelens/">Live demo</a><a class="btn" href="https://github.com/Mael8zinsou/gamelens">Code</a></div>
+      <div class="links"><a class="btn main" href="https://mael8zinsou.github.io/gamelens/" target="_blank" rel="noopener">Live demo</a><a class="btn" href="https://github.com/Mael8zinsou/gamelens" target="_blank" rel="noopener">Code</a></div>
       <p class="note" id="glNote">The 8 most played games in the 12 December 2026 reading, 12:45 pm.</p>
     </div>
   </section>
@@ -253,7 +253,7 @@ html.gate,html.gate body{overflow:hidden}
       <div class="blk in"><p>A model retrained every morning on the City of Paris open sensors, forecasting the occupancy rate of 40 roads hour by hour and flagging the peaks.</p></div>
       <div class="figs"><div><b>6.1</b><small>points of error at 1 h, versus 7.7 for the naive baseline</small></div><div><b>88%</b><small>of peaks correctly flagged (F1 at 1 h)</small></div><div><b>40</b><small>roads forecast every morning</small></div></div>
       <div class="story">“My first version showed 99% accuracy. Too good to be true: the answer was hidden in the inputs. I rebuilt everything to predict the future from the past alone.”</div>
-      <div class="links"><a class="btn main" href="https://mael8zinsou.github.io/Info_Trafic/">Live map</a><a class="btn" href="https://github.com/Mael8zinsou/Info_Trafic">Code</a></div>
+      <div class="links"><a class="btn main" href="https://mael8zinsou.github.io/Info_Trafic/" target="_blank" rel="noopener">Live map</a><a class="btn" href="https://github.com/Mael8zinsou/Info_Trafic" target="_blank" rel="noopener">Code</a></div>
       <p class="note">Each dot is a tracked road, at its real position in Paris. The brighter it shines, the stronger the peak forecast for 12 December 2026. Rebuilt on my own, from an original two-person project.</p>
     </div>
   </section>
@@ -267,7 +267,7 @@ html.gate,html.gate body{overflow:hidden}
       <div class="figs"><div><b>670k</b><small>resales cleaned</small></div><div><b>2.4</b><small>rows per sale on average, merged into one</small></div><div><b>2 min</b><small>to rebuild bronze, silver and gold on Databricks</small></div></div>
       <div class="pipe"><span>data.gouv.fr</span><em>→</em><span>GitHub Actions</span><em>→</em><span>Databricks bronze, silver, gold</span><em>→</em><span>Map</span></div>
       <div class="story">“In the DVF data, a sale's price is repeated on every lot: the cellar and the parking space seem to cost as much as the flat. I grouped everything sale by sale before computing a single price.”</div>
-      <div class="links"><a class="btn main" href="../dvf/">Live map (in French)</a></div>
+      <div class="links"><a class="btn main" href="dvf/" target="_blank" rel="noopener">Live map</a><a class="btn" href="https://github.com/Mael8zinsou/dvf-lakehouse-idf" target="_blank" rel="noopener">Code</a></div>
       <p class="note">Each Paris district shines brighter the more expensive its m²: median price of resale flats sold in 2025, from €8,057 in the 19th to €14,273 in the 6th.</p>
     </div>
   </section>
@@ -305,7 +305,7 @@ html.gate,html.gate body{overflow:hidden}
       <h2>Let's write what comes next.</h2>
       <div class="blk in"><p>I am looking for my next data role: internship, work-study, fixed-term or permanent, in the Paris region or remote. Email is the easiest way, I reply within 24 hours.</p></div>
       <p class="mail">maelmike.zinsou@gmail.com</p>
-      <div class="links"><a class="btn main" href="mailto:maelmike.zinsou@gmail.com">Send an email</a><a class="btn" href="https://www.linkedin.com/in/mael-mike-zinsou-data-engineer/">LinkedIn</a><a class="btn" href="https://github.com/Mael8zinsou">GitHub</a><a class="btn" href="../assets/CV_Mael_Mike_ZINSOU_EN.pdf" target="_blank" rel="noopener">Download my CV</a></div>
+      <div class="links"><a class="btn main" href="mailto:maelmike.zinsou@gmail.com">Send an email</a><a class="btn" href="https://www.linkedin.com/in/mael-mike-zinsou-data-engineer/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Mael8zinsou" target="_blank" rel="noopener">GitHub</a><a class="btn" href="../assets/CV_Mael_Mike_ZINSOU_EN.pdf" target="_blank" rel="noopener">Download my CV</a></div>
     </div>
   </section>
 </main>
@@ -553,7 +553,7 @@ const SEC=[
  {id:'metier',p:1,pg:.2,n:"Ingest, orchestrate, operate. Three moves, one standard: numbers you can defend.",s:[['See GameLens','#gamelens']]},
  {id:'gamelens',p:1,pg:.38,n:"150 games read every hour. Each bird is a stream leaving Steam or Twitch.",s:[['Live demo','https://mael8zinsou.github.io/gamelens/'],['Code','https://github.com/Mael8zinsou/gamelens']]},
  {id:'infotrafic',p:2,pg:.6,n:"Here the streams gather to look ahead: forecasting traffic jams before they happen.",s:[['Live map','https://mael8zinsou.github.io/Info_Trafic/'],["The 99% story",'story']]},
- {id:'dvf',p:2,pg:.67,n:"670,000 sales sifted for a single figure per district: a price per m² you can trust.",s:[['Live map','../dvf/']]},
+ {id:'dvf',p:2,pg:.67,n:"670,000 sales sifted for a single figure per district: a price per m² you can trust.",s:[['Live map','https://mael8zinsou.github.io/en/dvf/'],['Code','https://github.com/Mael8zinsou/dvf-lakehouse-idf']]},
  {id:'parcours',p:2,pg:.745,n:"From mathematics in Cotonou to the French State's tax data: every step brought me closer to this craft.",s:[['Download my CV','cv']]},
  {id:'apropos',p:3,pg:.97,n:"The data is ready. Now it must reach the people who decide.",s:[['LinkedIn','https://www.linkedin.com/in/mael-mike-zinsou-data-engineer/']]},
  {id:'contact',p:3,pg:1,n:"The key is yours.",s:[["Email me",'mailto:maelmike.zinsou@gmail.com'],['Download my CV','cv']]}];
