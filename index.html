@@ -693,6 +693,8 @@ $('#replay').textContent='Relancer la visite';$('#replay').addEventListener('cli
 setSection(readScroll()[1],true);pg=readScroll()[0];prevPG=pg;
 // préférence de son reprise au premier geste (le navigateur exige un clic)
 if((()=>{try{return localStorage.getItem('son')==='1'}catch(e){}})()){const go=e=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);if(e.target.closest&&(e.target.closest('#sonBtn')||e.target.closest('[data-tour]')))return;if(!sonOn)setSon(true)};addEventListener('pointerdown',go);addEventListener('keydown',go)}
+// lien direct vers la visite guidée : ?visite (le son démarre au premier geste, exigence des navigateurs)
+if(/[?&]visite(=|&|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}setTimeout(startTour,300);const wake=()=>{removeEventListener('pointerdown',wake,true);removeEventListener('keydown',wake,true);if(MU.ctx&&MU.ctx.state!=='running'&&sonOn)MU.ctx.resume()};addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true)}
 requestAnimationFrame(loop);
 
 
