@@ -173,6 +173,22 @@ html.gate,html.gate body{overflow:hidden}
 
 .lang{font-weight:700!important;letter-spacing:.06em}nav a,nav button{white-space:nowrap}@media(max-width:560px){#tourH{display:none}}
 </style>
+<style>
+#topB{position:fixed;z-index:6;left:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(10,18,36,.9);color:var(--gold);font:700 18px Manrope,sans-serif;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#topB.on{opacity:1;transform:none;pointer-events:auto}#topB:hover{border-color:var(--gold)}
+html.gate #topB,html.gate #langB{display:none}
+#langB{position:fixed;z-index:26;left:50%;bottom:20px;transform:translate(-50%,16px);opacity:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 100px);padding:10px 10px 10px 18px;background:rgba(10,18,36,.95);border:1px solid var(--line);border-radius:28px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:500 14px Manrope,sans-serif;color:var(--ink);transition:opacity .4s,transform .4s;backdrop-filter:blur(4px)}
+#langB.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:1000px){#langB{left:calc((100vw - var(--cw))/2)}}
+@media(max-width:620px){#langB{left:76px;right:12px;transform:translateY(16px);max-width:none;justify-content:space-between;padding:8px 8px 8px 14px;font-size:13.5px}#langB.on{transform:none}}
+body:has(#langB.on) #toast{bottom:88px}@media(max-width:620px){body:has(#langB.on) #toast{bottom:130px}}
+#langB a{font-weight:700;color:#1a1205;background:var(--gold);padding:8px 14px;border-radius:20px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+#langB button{background:none;border:0;color:var(--mute);font:600 18px Manrope,sans-serif;cursor:pointer;min-width:36px;min-height:36px}
+.mailrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.mailrow .mail{margin:0}
+.copy{font:600 13px Manrope,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);padding:8px 12px;min-height:40px;cursor:pointer;border-radius:2px}
+.copy:hover{border-color:var(--gold);color:var(--gold)}
+@media(prefers-reduced-motion:reduce){#topB,#langB{transition:none}}
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -303,8 +319,8 @@ html.gate,html.gate body{overflow:hidden}
       <div class="chap">Contact</div>
       <h2>Écrivons la suite ensemble.</h2>
       <div class="blk in"><p>Je cherche ma prochaine mission data : stage, alternance, CDD ou CDI, en Île-de-France ou à distance. Le plus simple est un e-mail, je réponds sous 24 h.</p></div>
-      <p class="mail">maelmike.zinsou@gmail.com</p>
-      <div class="links"><a class="btn main" href="mailto:maelmike.zinsou@gmail.com">Écrire un e-mail</a><a class="btn" href="https://www.linkedin.com/in/mael-mike-zinsou-data-engineer/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Mael8zinsou" target="_blank" rel="noopener">GitHub</a><a class="btn" href="assets/Mael_Mike_ZINSOU_CV_Data_Engineer.pdf" target="_blank" rel="noopener">Télécharger le CV</a></div>
+      <div class="mailrow"><p class="mail">maelmike.zinsou@gmail.com</p><button type="button" class="copy" data-copy="maelmike.zinsou@gmail.com">Copier l'e-mail</button></div>
+      <div class="links"><a class="btn main" href="mailto:maelmike.zinsou@gmail.com">Écrire un e-mail</a><a class="btn" href="https://www.linkedin.com/in/mael-mike-zinsou-data-engineer/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Mael8zinsou" target="_blank" rel="noopener">GitHub</a><a class="btn" href="assets/Mael_Mike_ZINSOU_CV_Data_Engineer.pdf" target="_blank" rel="noopener">CV en français</a><a class="btn" href="assets/CV_Mael_Mike_ZINSOU_EN.pdf" target="_blank" rel="noopener" hreflang="en">CV in English</a></div>
     </div>
   </section>
 </main>
@@ -808,6 +824,40 @@ function frame(){T+=1/60;drawSky();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.3});
 document.querySelectorAll('.blk').forEach(b=>io.observe(b));
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=0;drawSky()}else requestAnimationFrame(frame);
+}
+</script>
+<button type="button" id="topB"></button>
+<script>
+// Confort de lecture : adresse qui suit la section, haut de page, proposition de langue, copie de l'e-mail
+{
+const EN=document.documentElement.lang==='en',$=s=>document.querySelector(s);
+const T=EN?{top:'Back to top',copied:'Email address copied',nope:'Copy failed, the address is: ',bn:'Ce portfolio existe aussi en français.',go:'Lire en français',gl:'fr',close:'Fermer'}
+          :{top:'Haut de page',copied:"Adresse e-mail copiée",nope:"Copie impossible, l'adresse est : ",bn:'This portfolio is also available in English.',go:'Read in English',gl:'en',close:'Close'};
+const topB=$('#topB');topB.textContent='↑';topB.setAttribute('aria-label',T.top);topB.title=T.top;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+topB.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+const secs=[...document.querySelectorAll('main > section[id]')],langA=$('nav a.lang'),base=langA?langA.getAttribute('href'):'';
+let cur=null,tick=0;
+function sync(){tick=0;const y=innerHeight*.4;let id='';for(const s of secs)if(s.getBoundingClientRect().top<=y)id=s.id;if(id==='accueil')id='';
+ if(id!==cur){cur=id;try{history.replaceState(history.state,'',id?'#'+id:location.pathname+location.search)}catch(e){}if(langA)langA.href=base+(id?'#'+id:'')}
+ topB.classList.toggle('on',scrollY>innerHeight*.9)}
+addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(sync)},{passive:true});addEventListener('resize',sync);setTimeout(sync,300);
+// proposition de l'autre langue, une seule fois, sans redirection
+const pref=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();
+let vu=null;try{vu=localStorage.getItem('langue-vue')}catch(e){}
+const memo=()=>{try{localStorage.setItem('langue-vue','1')}catch(e){}};
+if(langA)langA.addEventListener('click',memo);
+if(pref&&!vu&&(EN?pref.startsWith('fr'):!pref.startsWith('fr'))&&langA){
+ const b=document.createElement('div');b.id='langB';b.setAttribute('role','region');b.setAttribute('aria-label',T.bn);b.lang=T.gl;
+ const p=document.createElement('span');p.textContent=T.bn;const a=document.createElement('a');a.textContent=T.go;a.hreflang=T.gl;
+ a.addEventListener('click',()=>{memo();a.href=langA.href});a.href=langA.href;
+ const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label',T.close);
+ x.addEventListener('click',()=>{memo();b.classList.remove('on');setTimeout(()=>b.remove(),450)});
+ b.append(p,a,x);document.body.append(b);setTimeout(()=>b.classList.add('on'),1400)}
+// copie de l'e-mail
+const toastEl=$('#toast');let tt=0;const say=m=>{if(!toastEl)return;toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3200)};
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const v=btn.dataset.copy;
+ try{await navigator.clipboard.writeText(v);say(T.copied)}catch(e){say(T.nope+v)}}));
 }
 </script>
 </body>
